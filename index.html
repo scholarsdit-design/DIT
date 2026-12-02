@@ -13,7 +13,7 @@ main{max-width:900px;margin:22px auto;padding:0 14px}.panel,.question,.result{ba
 .progressrow{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px;margin-bottom:8px}progress{width:100%;height:10px;accent-color:var(--blue)}
 .qhead{font-weight:700;margin:0 0 12px}.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}.opt:hover{background:#f7f9ff}.opt input{margin-top:4px;accent-color:var(--blue)}.opt.correct{border-color:#77c99a;background:#effaf3}.opt.wrong{border-color:#f0a19a;background:#fff3f2}
 button{border:0;border-radius:9px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}.submit{background:var(--blue);color:white;width:100%;margin:12px 0 24px}.submit:disabled{opacity:.6;cursor:not-allowed}.reset{background:#e8eef8;color:#1e3a66}
-#results{display:none}.score{font-size:28px;font-weight:800;color:var(--blue)}.review{border-top:1px solid var(--line);padding:13px 0}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}.small{font-size:14px;color:var(--muted)}
+#results{display:none}.score{font-size:28px;font-weight:800;color:var(--blue)}.review{border-top:1px solid var(--line);padding:13px 0}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}.small{font-size:14px;color:var(--muted)}.feedback{display:none;margin-top:12px;padding:11px 13px;border-radius:8px;background:#f1f5f9;border-left:4px solid var(--blue)}.feedback.show{display:block}.feedback .status{margin-bottom:4px}.feedback .correct-answer{color:var(--green);font-weight:700}
 @media(max-width:600px){.identity{grid-template-columns:1fr}header h1{font-size:21px}.panel,.question,.result{padding:14px}}
 @media print{body{background:white}.submit,.reset{display:none}.question,.panel,.result{box-shadow:none;break-inside:avoid}}
 </style>
@@ -40,9 +40,6 @@ button{border:0;border-radius:9px;padding:13px 20px;font-weight:700;font-size:16
  <p class="score" id="score"></p>
  <p id="summary"></p>
  <button class="reset" onclick="window.scrollTo({top:0,behavior:'smooth'});">Back to Top</button>
- <h3>Correct Answers & Review</h3>
- <p class="small">Green indicates the correct answer. Your selected answer is also identified.</p>
- <div id="review"></div>
 </section>
 </main>
 <script>
@@ -59,6 +56,7 @@ quizData.forEach(item=>{
   const text=document.createElement("span"); text.textContent=opt.value+". "+opt.text;
   label.append(radio,text); section.appendChild(label);
  });
+ const feedback=document.createElement("div"); feedback.className="feedback"; feedback.id="feedback"+item.n; section.appendChild(feedback);
  host.appendChild(section);
 });
 function updateProgress(){
@@ -74,7 +72,6 @@ document.getElementById("quizForm").addEventListener("submit",function(e){
   document.getElementById("q"+unanswered[0].n).scrollIntoView({behavior:"smooth"}); return;
  }
  let correct=0, wrong=0, blank=0;
- const review=document.getElementById("review"); review.innerHTML="";
  quizData.forEach(item=>{
   const chosen=document.querySelector('input[name="q'+item.n+'"]:checked');
   const selected=chosen?chosen.value:null;
@@ -86,12 +83,12 @@ document.getElementById("quizForm").addEventListener("submit",function(e){
    if(selected===radio.value && selected!==item.answer) label.classList.add("wrong");
    radio.disabled=true;
   });
-  const div=document.createElement("div"); div.className="review";
+  const feedback=section.querySelector(".feedback");
   const state=document.createElement("div"); state.className="status "+(selected===item.answer?"good":"bad");
-  state.textContent="Q"+item.n+": "+(selected===item.answer?"Correct":selected?"Incorrect":"Not answered");
+  state.textContent=selected===item.answer?"Correct!":"Incorrect / Not answered";
   const your=document.createElement("div"); your.textContent="Your answer: "+(selected||"Not answered");
-  const answer=document.createElement("div"); answer.textContent="Correct answer: "+item.answer+". "+item.options.find(o=>o.value===item.answer).text;
-  div.append(state,your,answer); review.appendChild(div);
+  const answer=document.createElement("div"); answer.className="correct-answer"; answer.textContent="Correct answer: "+item.answer+". "+item.options.find(o=>o.value===item.answer).text;
+  feedback.append(state,your,answer); feedback.classList.add("show");
  });
  document.getElementById("studentResult").textContent=
   "Name: "+(document.getElementById("studentName").value.trim()||"Not provided")+" | Roll No: "+(document.getElementById("rollNo").value.trim()||"Not provided");
